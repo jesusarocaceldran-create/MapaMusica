@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Instrumentos del mundo</title>
+  <style>
+    :root {
+      --bg: #f8f6ef;
+      --text: #202b35;
+      --cuerda: #1d6fa5;
+      --viento: #2e8b57;
+      --percusion: #d97724;
+    }
+    body {
+      font: 16px/1.5 system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 { margin: 0 0 4px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+    .filter-btn {
+      border: 1px solid #cbd2d9;
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      transition: all .15s ease;
+    }
+    .filter-btn:hover { background: #eef2f5; }
+    .filter-btn.active {
+      background: #202b35;
+      color: #fff;
+      border-color: #202b35;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #dcecf4;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      margin-bottom: 24px;
+    }
+    .land {
+      fill: #e7dfc5;
+      stroke: #87938e;
+      stroke-width: 1;
+    }
+    .pin { cursor: pointer; transition: opacity .2s; }
+    .pin circle {
+      stroke: #fff;
+      stroke-width: 1.8;
+      transition: transform .15s ease, stroke-width .15s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .pin:hover circle {
+      stroke: #202b35;
+      stroke-width: 2.5;
+      transform: scale(1.22);
+    }
+    .pin text {
+      fill: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .pin.hidden { opacity: 0.15; pointer-events: none; }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    article {
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+      scroll-margin-top: 16px;
+      border-top: 4px solid #ccc;
+    }
+    article[data-family="cuerda"] { border-top-color: var(--cuerda); }
+    article[data-family="viento"] { border-top-color: var(--viento); }
+    article[data-family="percusion"] { border-top-color: var(--percusion); }
+    article:target {
+      outline: 3px solid #d9a22a;
+      background: #fffdf5;
+    }
+    article.hidden { display: none; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    h3 { margin: 0; font-size: 1.05rem; }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .badge.cuerda { background: var(--cuerda); }
+    .badge.viento { background: var(--viento); }
+    .badge.percusion { background: var(--percusion); }
+    .origin {
+      font-size: 13px;
+      color: #52606d;
+      margin: 0 0 8px;
+      font-weight: 500;
+    }
+    p { margin: 0 0 10px; font-size: 14.5px; }
+    a.back {
+      font-size: 13px;
+      color: #175ca4;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a.back:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="mapa">Instrumentos del mundo</h1>
+    <p>30 instrumentos · Pulsa un número en el mapa para abrir su ficha.</p>
+
+    <div class="controls" role="group" aria-label="Filtrar por familia">
+      <button class="filter-btn active" data-filter="all">Todos (30)</button>
+      <button class="filter-btn" data-filter="cuerda">🔵 Cuerda (10)</button>
+      <button class="filter-btn" data-filter="viento">🟢 Viento (10)</button>
+      <button class="filter-btn" data-filter="percusion">🟠 Percusión (10)</button>
+    </div>
+
+    <svg viewBox="0 0 1080 435" xmlns="http://www.w3.org/2000/svg" aria-label="Mapa mundial de instrumentos">
+      <!-- Siluetas continentales simplificadas -->
+      <g class="land">
+        <!-- América del Norte y Central -->
+        <polygon points="45,65 115,45 215,48 310,35 365,65 340,105 295,125 275,165 245,175 215,205 235,230 215,235 175,195 145,155 130,105 70,90"/>
+        <!-- Groenlandia -->
+        <polygon points="355,18 425,15 445,45 395,78 360,60"/>
+        <!-- América del Sur -->
+        <polygon points="245,235 295,230 355,265 385,305 350,375 325,420 305,410 315,345 280,295 245,260"/>
+        <!-- Europa -->
+        <polygon points="470,135 495,95 545,65 605,70 615,115 585,145 540,148 505,152 475,148"/>
+        <!-- Reino Unido e Irlanda -->
+        <polygon points="468,108 482,102 486,122 470,124"/>
+        <!-- África -->
+        <polygon points="475,162 545,158 605,175 635,215 668,235 645,295 605,355 575,355 555,295 535,250 475,235 462,195"/>
+        <!-- Madagascar -->
+        <polygon points="658,305 672,302 668,342 654,340"/>
+        <!-- Asia -->
+        <polygon points="605,70 725,52 865,62 975,78 965,115 915,135 905,175 865,215 825,235 795,210 765,235 745,205 705,210 665,195 625,175 615,115"/>
+        <!-- Japón -->
+        <polygon points="918,132 932,128 928,158 914,162"/>
+        <!-- Sudeste Asiático / Indonesia / Filipinas -->
+        <polygon points="825,245 865,248 895,262 945,265 940,282 875,280 825,265"/>
+        <polygon points="895,202 908,202 912,232 898,232"/>
+        <!-- Australia -->
+        <polygon points="855,305 935,298 975,335 955,382 895,380 855,352"/>
+        <!-- Nueva Zelanda -->
+        <polygon points="1005,382 1022,375 1015,408 998,405"/>
+      </g>
+      <!-- Marcadores generados por script -->
+      <g id="pins"></g>
+    </svg>
+
+    <section id="cards"></section>
+  </main>
+
+  <script>
+    const instruments = [
+      // CUERDA (10)
+      { id: 1, name: "Charango", family: "cuerda", origin: "Bolivia / Perú", x: 308, y: 315, desc: "Pequeño instrumento de cinco cuerdas dobles tradicionalmente fabricado con madera tallada en los Andes." },
+      { id: 2, name: "Banjo", family: "cuerda", origin: "Estados Unidos", x: 235, y: 145, desc: "Instrumento de cuerpo circular con parche tensado, esencial en el bluegrass y el folk norteamericano." },
+      { id: 3, name: "Guitarra flamenca", family: "cuerda", origin: "España", x: 486, y: 144, desc: "Variante más ligera y percusiva de la guitarra española, construida con ciprés para un sonido brillante." },
+      { id: 4, name: "Arpa celta", family: "cuerda", origin: "Irlanda / Escocia", x: 476, y: 112, desc: "Arpa triangular de marco curvo con cuerdas pulsadas con los dedos, símbolo musical de las naciones celtas." },
+      { id: 5, name: "Kora", family: "cuerda", origin: "Malí / África Occidental", x: 492, y: 212, desc: "Arpa-laúd de 21 cuerdas construida con media calabaza recubierta de piel, tocada por los griots." },
+      { id: 6, name: "Oud (Laúd árabe)", family: "cuerda", origin: "Oriente Medio", x: 615, y: 168, desc: "Laúd de mástil corto sin trastes con caja abombada, considerado el antepasado del laúd europeo." },
+      { id: 7, name: "Sitar", family: "cuerda", origin: "India", x: 752, y: 185, desc: "Instrumento clásico indostaní de mástil largo con trastes móviles y cuerdas simpáticas resonantes." },
+      { id: 8, name: "Erhu", family: "cuerda", origin: "China", x: 845, y: 158, desc: "Violín chino de dos cuerdas cuyo arco pasa entre ambas y cuya caja suele llevar piel de pitón." },
+      { id: 9, name: "Shamisen", family: "cuerda", origin: "Japón", x: 924, y: 146, desc: "Laúd japonés de tres cuerdas sin trastes que se toca con un plectro grande llamado bachi." },
+      { id: 10, name: "Balalaika", family: "cuerda", origin: "Rusia", x: 655, y: 98, desc: "Laúd ruso inconfundible por su caja de resonancia triangular y sus tres cuerdas." },
+
+      // VIENTO (10)
+      { id: 11, name: "Zampoña (Siku)", family: "viento", origin: "Región Andina", x: 298, y: 295, desc: "Flauta de pan formada por dos hileras de tubos de caña de diferentes longitudes afinadas de forma complementaria." },
+      { id: 12, name: "Quena", family: "viento", origin: "Perú / Ecuador", x: 282, y: 272, desc: "Flauta vertical de caña o madera con una muesca en el extremo superior, usada desde épocas preincaicas." },
+      { id: 13, name: "Gaita gallega", family: "viento", origin: "España", x: 478, y: 134, desc: "Aerófono de lengüeta con odre de piel, puntero melódico y roncón que emite una nota pedal grave." },
+      { id: 14, name: "Alphorn (Trompa de los Alpes)", family: "viento", origin: "Suiza", x: 522, y: 126, desc: "Trompa natural de madera de abeto de hasta 4 metros de largo empleada originalmente para comunicarse entre montañas." },
+      { id: 15, name: "Duduk", family: "viento", origin: "Armenia", x: 618, y: 142, desc: "Oboe tradicional de madera de albaricoque con doble lengüeta ancha y timbre cálido y melancólico." },
+      { id: 16, name: "Ney", family: "viento", origin: "Turquía / Irán", x: 598, y: 148, desc: "Flauta oblicua de caña hueca presente en la música clásica otomana, persa y sufí." },
+      { id: 17, name: "Bansuri", family: "viento", origin: "India", x: 768, y: 172, desc: "Flauta travesera de bambú con seis o siete agujeros, estrechamente vinculada a la tradición clásica del norte de India." },
+      { id: 18, name: "Dizi", family: "viento", origin: "China", x: 865, y: 170, desc: "Flauta travesera china de bambú que incorpora una fina membrana vibrante (dimo) que le da un timbre brillante." },
+      { id: 19, name: "Shakuhachi", family: "viento", origin: "Japón", x: 922, y: 156, desc: "Flauta longitudinal de bambú utilizada históricamente por monjes zen para la meditación sonora." },
+      { id: 20, name: "Didgeridoo", family: "viento", origin: "Australia", x: 902, y: 318, desc: "Trompeta ancestral de los pueblos aborígenes australianos, hecha de troncos de eucalipto ahuecados por termitas." },
+
+      // PERCUSIÓN (10)
+      { id: 21, name: "Cajón peruano", family: "percusion", origin: "Perú", x: 280, y: 292, desc: "Caja de madera sobre la que se sienta el músico para percutir la tapa frontal, incorporada hoy también al flamenco." },
+      { id: 22, name: "Marimba", family: "percusion", origin: "Guatemala / México", x: 215, y: 215, desc: "Xilófono de láminas de madera de hormigo con resonadores inferiores que producen un sonido profundo y cálido." },
+      { id: 23, name: "Steelpan", family: "percusion", origin: "Trinidad y Tobago", x: 315, y: 228, desc: "Tambor melódico afinado fabricado a partir de bidones metálicos reciclados, emblema del calipso caribeño." },
+      { id: 24, name: "Berimbau", family: "percusion", origin: "Brasil", x: 356, y: 298, desc: "Arco musical de una sola cuerda metálica con resonador de calabaza que marca el ritmo de la capoeira." },
+      { id: 25, name: "Bodhrán", family: "percusion", origin: "Irlanda", x: 470, y: 116, desc: "Tambor de marco circular con parche de piel de cabra que se toca con una baqueta de doble cabeza llamada tipper." },
+      { id: 26, name: "Djembé", family: "percusion", origin: "Guinea / Malí", x: 482, y: 224, desc: "Tambor en forma de copa tallado en una sola pieza de madera y cubierto con piel de cabra, tocado con las manos." },
+      { id: 27, name: "Kalimba (Mbira)", family: "percusion", origin: "Zimbabue", x: 602, y: 312, desc: "Idiófono de lengüetas metálicas fijadas a una caja de resonancia que se pulsan con los pulgares." },
+      { id: 28, name: "Tabla", family: "percusion", origin: "India", x: 745, y: 168, desc: "Par de tambores manuales de distinto tamaño (dayan y bayan) capaces de producir complejos patrones rítmicos y tonales." },
+      { id: 29, name: "Gamelán (Gong Ageng)", family: "percusion", origin: "Indonesia (Java / Bali)", x: 868, y: 272, desc: "Conjunto orquestal basado en metalófonos, xilófonos y grandes gongs de bronce afinados." },
+      { id: 30, name: "Taiko", family: "percusion", origin: "Japón", x: 928, y: 138, desc: "Gran tambor japonés de barril golpeado con baquetas gruesas (bachi) en festivales y artes escénicas." }
+    ];
+
+    const colors = {
+      cuerda: "#1d6fa5",
+      viento: "#2e8b57",
+      percusion: "#d97724"
+    };
+
+    const labels = {
+      cuerda: "Cuerda",
+      viento: "Viento",
+      percusion: "Percusión"
+    };
+
+    const pinsGroup = document.getElementById("pins");
+    const cardsSection = document.getElementById("cards");
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    instruments.forEach(inst => {
+      // Crear marcador en el SVG
+      const link = document.createElementNS(svgNS, "a");
+      link.setAttribute("href", `#inst-${inst.id}`);
+      link.setAttribute("class", "pin");
+      link.setAttribute("data-family", inst.family);
+      link.setAttribute("aria-label", `${inst.id}. ${inst.name} (${inst.origin})`);
+
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", inst.x);
+      circle.setAttribute("cy", inst.y);
+      circle.setAttribute("r", 10);
+      circle.setAttribute("fill", colors[inst.family]);
+
+      const text = document.createElementNS(svgNS, "text");
+      text.setAttribute("x", inst.x);
+      text.setAttribute("y", inst.y);
+      text.textContent = inst.id;
+
+      const title = document.createElementNS(svgNS, "title");
+      title.textContent = `${inst.id}. ${inst.name} — ${inst.origin}`;
+
+      link.append(title, circle, text);
+      pinsGroup.appendChild(link);
+
+      // Crear ficha descriptiva
+      const article = document.createElement("article");
+      article.id = `inst-${inst.id}`;
+      article.dataset.family = inst.family;
+      article.innerHTML = `
+        <div class="card-header">
+          <h3>${inst.id}. ${inst.name}</h3>
+          <span class="badge ${inst.family}">${labels[inst.family]}</span>
+        </div>
+        <div class="origin">📍 ${inst.origin}</div>
+        <p>${inst.desc}</p>
+        <a class="back" href="#mapa">↑ Volver al mapa</a>
+      `;
+      cardsSection.appendChild(article);
+    });
+
+    // Lógica de filtrado por familia
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+
+        document.querySelectorAll(".pin").forEach(pin => {
+          pin.classList.toggle("hidden", filter !== "all" && pin.dataset.family !== filter);
+        });
+        document.querySelectorAll("article").forEach(card => {
+          card.classList.toggle("hidden", filter !== "all" && card.dataset.family !== filter);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
